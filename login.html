@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Login Anggota — Satu Tigaraksa</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1c3f">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root {
+      --bg-dark: #060a17;
+      --card-bg: rgba(15, 28, 63, 0.94);
+      --gold: #d4af37;
+      --gold-light: #fef08a;
+      --gold-glow: rgba(212, 175, 55, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-gold: rgba(212, 175, 55, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% 10%, #172a5e 0%, var(--bg-dark) 82%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 22px var(--gold-glow);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .login-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    h1 { font-size: 1.15rem; color: var(--gold-light); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+    p.sub { font-size: 0.82rem; color: var(--text-muted); }
+    .active-session-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      font-size: 0.8rem;
+      color: #d1fae5;
+      line-height: 1.45;
+    }
+    .active-session-banner a { display: inline-block; margin-top: 7px; color: var(--gold-light); font-weight: 700; text-decoration: underline; }
+    .tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(6, 10, 23, 0.75);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(212, 175, 55, 0.2); border-color: var(--gold); color: var(--gold-light); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--gold-light); margin-bottom: 6px; }
+    select, input[type="password"], input[type="text"], input[type="search"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(6, 10, 23, 0.92);
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--gold-light); }
+    .search-atlet { margin-bottom: 8px; padding: 9px 12px !important; font-size: 0.84rem !important; }
+    .input-with-toggle { position: relative; display: flex; align-items: center; }
+    .input-with-toggle input { padding-right: 44px; }
+    .toggle-eye-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--gold-light);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px 6px;
+    }
+    .pin-helper { margin-top: 6px; font-size: 0.76rem; color: var(--text-muted); }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 16px; }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-align: center;
+      display: block;
+      text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #b45309, var(--gold)); color: #060a17; margin-bottom: 10px; }
+    .btn-outline { background: rgba(212, 175, 55, 0.08); border: 1px solid var(--gold); color: var(--gold-light); margin-bottom: 8px; }
+    .btn-danger-outline { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.55); color: #fca5a5; font-size: 0.8rem; padding: 8px 12px; }
+    .info-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(6, 10, 23, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .alert-msg { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; line-height: 1.4; }
+    .alert-error { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #fca5a5; }
+    .alert-success { background: rgba(34, 197, 94, 0.18); border: 1px solid #22c55e; color: #86efac; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <img src="logo.jpg" alt="Logo Satu Tigaraksa" class="login-logo" onerror="this.style.display='none'">
+      <h1>Portal Login Anggota</h1>
+      <p class="sub">Satu Tigaraksa • Akses Data Atlet &amp; Progres Latihan</p>
+    </div>
+
+    <div id="activeSessionBanner" class="active-session-banner">
+      <div id="activeSessionText"></div>
+      <a href="index.html">➡️ Lanjutkan ke Dashboard Utama (index.html)</a>
+    </div>
+
+    <div class="tab-row">
+      <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="pindahTab('login')">🔐 Login Atlet</button>
+      <button type="button" id="tabGantiPinBtn" class="tab-btn" onclick="pindahTab('ganti-pin')">🔑 Ganti PIN Sendiri</button>
+    </div>
+
+    <div id="alertBox" class="alert-msg"></div>
+
+    <div id="panelLogin" class="panel active">
+      <form id="loginForm" onsubmit="prosesLoginAnggota(event)">
+        <div class="form-group">
+          <label for="selectAtletLogin">Pilih Nama Atlet (<span id="jumlahAtletLogin">31</span>)</label>
+          <input type="search" id="cariAtletLogin" class="search-atlet" placeholder="Cari nama, tim, kelas, atau kategori..." oninput="filterPilihanAtlet('login')">
+          <select id="selectAtletLogin" required onchange="updateInfoAtletTerpilih()"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="inputPinAkses">PIN / Kata Sandi Atlet</label>
+          <div class="input-with-toggle">
+            <input type="password" id="inputPinAkses" inputmode="numeric" placeholder="Masukkan PIN akses atlet" required>
+            <button type="button" class="toggle-eye-btn" aria-label="Tampilkan atau sembunyikan PIN" onclick="toggleVisibilitasPin('inputPinAkses', this)">👁️</button>
+          </div>
+          <div id="infoAtletAktif" class="pin-helper">Atlet terpilih: <strong id="teksAtletTerpilih">-</strong></div>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" id="ingatPerangkat">
+          <span>Ingat sesi login di perangkat ini (12 jam)</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary">🔐 Masuk ke Halaman Utama</button>
+      </form>
+
+      <button type="button" class="btn btn-outline" onclick="lanjutModePengamat()">👁️ Masuk sebagai Pengamat (Pantau Saja)</button>
+    </div>
+
+    <div id="panelGantiPin" class="panel">
+      <form id="gantiPinForm" onsubmit="prosesGantiPinSendiri(event)">
+        <div class="form-group">
+          <label for="selectAtletPin">Pilih Nama Atlet (<span id="jumlahAtletPin">31</span>)</label>
+          <input type="search" id="cariAtletPin" class="search-atlet" placeholder="Cari nama, tim, kelas, atau kategori..." oninput="filterPilihanAtlet('pin')">
+          <select id="selectAtletPin" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="pinLamaInput">PIN Saat Ini</label>
+          <div class="input-with-toggle">
+            <input type="password" id="pinLamaInput" inputmode="numeric" placeholder="Masukkan PIN aktif saat ini" required>
+            <button type="button" class="toggle-eye-btn" aria-label="Tampilkan atau sembunyikan PIN lama" onclick="toggleVisibilitasPin('pinLamaInput', this)">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pinBaruInput">PIN Baru (4–8 Digit)</label>
+          <div class="input-with-toggle">
+            <input type="password" id="pinBaruInput" inputmode="numeric" maxlength="8" placeholder="Masukkan 4–8 angka baru" required>
+            <button type="button" class="toggle-eye-btn" aria-label="Tampilkan atau sembunyikan PIN baru" onclick="toggleVisibilitasPin('pinBaruInput', this)">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="konfirmasiPinBaruInput">Konfirmasi PIN Baru</label>
+          <div class="input-with-toggle">
+            <input type="password" id="konfirmasiPinBaruInput" inputmode="numeric" maxlength="8" placeholder="Ketik ulang PIN baru" required>
+            <button type="button" class="toggle-eye-btn" aria-label="Tampilkan atau sembunyikan konfirmasi PIN baru" onclick="toggleVisibilitasPin('konfirmasiPinBaruInput', this)">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Simpan PIN Baru Saya</button>
+      </form>
+
+      <button type="button" class="btn btn-danger-outline" onclick="resetPinAtletTerpilih()">↩️ Kembalikan PIN Atlet Ini ke Bawaan</button>
+    </div>
+
+    <div class="info-box">
+      <strong>Firebase Project:</strong> <code>psdk-fd9d9</code> (<code>asia-southeast1</code>) • Terhubung dengan <code>index.html</code> melalui <code>sistem_silat/pin_atlet</code> &amp; <code>sistem_silat/data_atlet_global</code>.
+    </div>
+  </div>
+
+  <script>
+    const DAFTAR_ATLET = [
+      { id: 1, nama: "Yehezkiel Gunawan S.", tim: "Lapis 1", kelas: "F", kategori: "Remaja", gender: "Putra", pin: "5356" },
+      { id: 2, nama: "Rizky Heryanto", tim: "Lapis 1", kelas: "D", kategori: "Remaja", gender: "Putra", pin: "7713" },
+      { id: 3, nama: "Khairul Azzam", tim: "Lapis 1", kelas: "G", kategori: "Remaja", gender: "Putra", pin: "1170" },
+      { id: 4, nama: "Rafi Ardiyansah", tim: "Lapis 1", kelas: "B", kategori: "Remaja", gender: "Putra", pin: "3527" },
+      { id: 5, nama: "Alfiter Malau", tim: "Lapis 1", kelas: "I", kategori: "Remaja", gender: "Putra", pin: "5884" },
+      { id: 6, nama: "Bagas Suryabakri", tim: "Lapis 1", kelas: "E", kategori: "Remaja", gender: "Putra", pin: "8241" },
+      { id: 7, nama: "Gabriel Anugrah S.", tim: "Lapis 1", kelas: "D", kategori: "Remaja", gender: "Putra", pin: "1698" },
+      { id: 8, nama: "Endah Nur Saleh", tim: "Lapis 1", kelas: "D", kategori: "Pra Remaja", gender: "Putra", pin: "4055" },
+      { id: 9, nama: "M. Wildan Ardiansya", tim: "Lapis 1", kelas: "H", kategori: "Remaja", gender: "Putra", pin: "6412" },
+      { id: 10, nama: "Putri Rahma Azzahra", tim: "Lapis 1", kelas: "C", kategori: "Pra Remaja", gender: "Putri", pin: "8769" },
+      { id: 11, nama: "Dwi Ajeng Rahmawati", tim: "Lapis 1", kelas: "B", kategori: "Pra Remaja", gender: "Putra", pin: "3349" },
+      { id: 12, nama: "Baradesta Handaru", tim: "Lapis 1", kelas: "J", kategori: "Pra Remaja", gender: "Putra", pin: "4583" },
+      { id: 13, nama: "Rendy Hansa Hidayat", tim: "Lapis 1", kelas: "F", kategori: "Pra Remaja", gender: "Putra", pin: "6940" },
+      { id: 14, nama: "Raihan Iqbal Apriliando", tim: "Lapis 2", kelas: "A", kategori: "Remaja", gender: "Putra", pin: "9297" },
+      { id: 15, nama: "Sahrul Ramdani Yazid", tim: "Lapis 2", kelas: "L", kategori: "Remaja", gender: "Putra", pin: "2754" },
+      { id: 16, nama: "Hafidh Ilham Akbar", tim: "Lapis 2", kelas: "C", kategori: "Remaja", gender: "Putra", pin: "6234" },
+      { id: 17, nama: "Siti Rohmah", tim: "Lapis 2", kelas: "C", kategori: "Remaja", gender: "Putri", pin: "7468" },
+      { id: 18, nama: "Anindya Salsabila", tim: "Lapis 2", kelas: "Tunggal", kategori: "Remaja", gender: "Putri", pin: "9825" },
+      { id: 19, nama: "Aditya Desyra Kartika", tim: "Lapis 2", kelas: "I", kategori: "Remaja", gender: "Putri", pin: "3282" },
+      { id: 20, nama: "Zaskia Wulandari", tim: "Lapis 2", kelas: "D", kategori: "Remaja", gender: "Putri", pin: "5639" },
+      { id: 21, nama: "M. Maulana Ardiansyah", tim: "Lapis 2", kelas: "D", kategori: "Remaja", gender: "Putra", pin: "7996" },
+      { id: 22, nama: "Anisa Nur Oktavia", tim: "Lapis 2", kelas: "M", kategori: "Pra Remaja", gender: "Putri", pin: "1453" },
+      { id: 23, nama: "Emir Cesar Arda Bili", tim: "Lapis 2", kelas: "F", kategori: "Remaja", gender: "Putra", pin: "3810" },
+      { id: 24, nama: "Friska Simanjuntak", tim: "Lapis 2", kelas: "H", kategori: "Pra Remaja", gender: "Putri", pin: "6167" },
+      { id: 25, nama: "Olivia Stephanie S.", tim: "Lapis 2", kelas: "I", kategori: "Pra Remaja", gender: "Putri", pin: "8524" },
+      { id: 26, nama: "Arina Ramadhani", tim: "Lapis 2", kelas: "Tunggal", kategori: "Pra Remaja", gender: "Putri", pin: "1981" },
+      { id: 27, nama: "M. Aldan Prayoga", tim: "Lapis 2", kelas: "C", kategori: "Pra Remaja", gender: "Putra", pin: "4338" },
+      { id: 28, nama: "Iqbal Alfa Rizqy", tim: "Lapis 2", kelas: "G", kategori: "Pra Remaja", gender: "Putra", pin: "6695" },
+      { id: 29, nama: "Nifa Arthalia", tim: "Lapis 2", kelas: "F", kategori: "Pra Remaja", gender: "Putri", pin: "9052" },
+      { id: 30, nama: "Latiefa Shahreza", tim: "Lapis 2", kelas: "B", kategori: "Remaja", gender: "Putri", pin: "2509" },
+      { id: 31, nama: "Almahyra Ramadhanty Azfaralda", tim: "Lapis 2", kelas: "D", kategori: "Pra Remaja", gender: "Putri", pin: "4866" }
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCNkwVtOOkN7Q4ex_/x/HUCRr4P-Rfopug",
+      authDomain: "psdk-fd9d9.firebaseapp.com",
+      databaseURL: "https://psdk-fd9d9-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "psdk-fd9d9",
+      storageBucket: "psdk-fd9d9.firebasestorage.app",
+      messagingSenderId: "794255823328",
+      appId: "1:794255823328:web:5a76ed3af46b142c8ecasd",
+      measurementId: "G-PZFHMVKEFN"
+    };
+
+    const STORAGE_LOCAL_KEY = "satu_tigaraksa_data_v13";
+    const STORAGE_CUSTOM_PINS_KEY = "satu_tigaraksa_custom_pins_v1";
+    const STORAGE_SESSION_OWNER_KEY = "satu_tigaraksa_owner_id";
+    const STORAGE_SESSION_TOKEN_KEY = "satu_tigaraksa_session_token";
+    const STORAGE_SESSION_EXP_KEY = "satu_tigaraksa_session_exp";
+    const STORAGE_REMEMBER_OWNER_KEY = "satu_tigaraksa_remember_owner_id";
+    const STORAGE_REMEMBER_EXP_KEY = "satu_tigaraksa_remember_exp";
+    const STORAGE_LOGIN_EVENT_KEY = "satu_tigaraksa_just_logged_in";
+    const STORAGE_OBSERVER_ACK_KEY = "satu_tigaraksa_observer_ack";
+    const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+    const FIREBASE_DB_URL = firebaseConfig.databaseURL;
+    const FIREBASE_PIN_NODE = "sistem_silat/pin_atlet";
+    const FIREBASE_DATA_NODE = "sistem_silat/data_atlet_global";
+
+    function toggleVisibilitasPin(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      if (btnEl) btnEl.textContent = isPass ? "🙈" : "👁️";
+    }
+    function ambilCustomPins() {
+      try { const raw = localStorage.getItem(STORAGE_CUSTOM_PINS_KEY); const p = raw ? JSON.parse(raw) : {}; return (p && typeof p === "object") ? p : {}; } catch (e) { return {}; }
+    }
+    function simpanCustomPins(map) { try { localStorage.setItem(STORAGE_CUSTOM_PINS_KEY, JSON.stringify(map)); } catch (e) {} }
+    function dapatkanPinAktifAtlet(atlet) {
+      if (!atlet) return "";
+      const custom = ambilCustomPins();
+      const k = custom[String(atlet.id)];
+      if (typeof k === "string" && /^[0-9]{4,8}$/.test(k.trim())) return k.trim();
+      return String(atlet.pin).trim();
+    }
+    function updateInfoAtletTerpilih() {
+      const sel = document.getElementById("selectAtletLogin");
+      const teksEl = document.getElementById("teksAtletTerpilih");
+      if (!sel || !teksEl) return;
+      const atlet = DAFTAR_ATLET.find(a => a.id === parseInt(sel.value, 10));
+      teksEl.textContent = atlet ? `${atlet.nama} (${atlet.tim} • Kelas ${atlet.kelas} ${atlet.kategori})` : "-";
+    }
+    function buatHashSesi(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return "ses_" + (h >>> 0).toString(16);
+    }
+    function renderSelectAtlet(selectEl, keyword = "", preserveId = null) {
+      if (!selectEl) return 0;
+      const q = (keyword || "").trim().toLowerCase();
+      const currentVal = preserveId !== null ? String(preserveId) : selectEl.value;
+      const filtered = DAFTAR_ATLET.filter(a => !q || `${a.nama} ${a.tim} ${a.kelas} ${a.kategori} ${a.gender}`.toLowerCase().includes(q));
+      selectEl.innerHTML = "";
+      filtered.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = String(a.id);
+        opt.textContent = `${a.nama} (${a.tim} • Kelas ${a.kelas} ${a.kategori})`;
+        selectEl.appendChild(opt);
+      });
+      if (currentVal && Array.from(selectEl.options).some(o => o.value === currentVal)) selectEl.value = currentVal;
+      else if (selectEl.options.length > 0) selectEl.selectedIndex = 0;
+      return filtered.length;
+    }
+    function isiPilihanAtlet() {
+      const cL = renderSelectAtlet(document.getElementById("selectAtletLogin"), document.getElementById("cariAtletLogin")?.value || "");
+      const cP = renderSelectAtlet(document.getElementById("selectAtletPin"), document.getElementById("cariAtletPin")?.value || "");
+      if (document.getElementById("jumlahAtletLogin")) document.getElementById("jumlahAtletLogin").textContent = String(cL);
+      if (document.getElementById("jumlahAtletPin")) document.getElementById("jumlahAtletPin").textContent = String(cP);
+      updateInfoAtletTerpilih();
+    }
+    function filterPilihanAtlet(mode) {
+      if (mode === "login") {
+        const c = renderSelectAtlet(document.getElementById("selectAtletLogin"), document.getElementById("cariAtletLogin").value);
+        if (document.getElementById("jumlahAtletLogin")) document.getElementById("jumlahAtletLogin").textContent = String(c);
+        updateInfoAtletTerpilih();
+      } else {
+        const c = renderSelectAtlet(document.getElementById("selectAtletPin"), document.getElementById("cariAtletPin").value);
+        if (document.getElementById("jumlahAtletPin")) document.getElementById("jumlahAtletPin").textContent = String(c);
+      }
+    }
+    async function ambilPinFirebase() {
+      try { const res = await fetch(`${FIREBASE_DB_URL}/${FIREBASE_PIN_NODE}.json`, { cache: "no-store" }); return res.ok ? await res.json() : null; } catch (e) { return null; }
+    }
+    async function simpanPinFirebase(atletId, pinBaru) {
+      try { const res = await fetch(`${FIREBASE_DB_URL}/${FIREBASE_PIN_NODE}/${atletId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(String(pinBaru)) }); return res.ok; } catch (e) { return false; }
+    }
+    async function hapusPinFirebase(atletId) {
+      try { const res = await fetch(`${FIREBASE_DB_URL}/${FIREBASE_PIN_NODE}/${atletId}.json`, { method: "DELETE" }); return res.ok; } catch (e) { return false; }
+    }
+    async function sinkronkanPinDariCloud() {
+      const remote = await ambilPinFirebase();
+      if (!remote || typeof remote !== "object") return;
+      const merged = { ...ambilCustomPins() };
+      Object.keys(remote).forEach((k) => {
+        const val = remote[k];
+        if ((typeof val === "string" || typeof val === "number") && /^[0-9]{4,8}$/.test(String(val).trim())) merged[String(k)] = String(val).trim();
+      });
+      simpanCustomPins(merged);
+      updateInfoAtletTerpilih();
+    }
+    function sembunyikanAlert() { const b = document.getElementById("alertBox"); b.style.display = "none"; b.textContent = ""; }
+    function tampilkanAlert(pesan, tipe = "error") {
+      const b = document.getElementById("alertBox");
+      b.className = "alert-msg " + (tipe === "success" ? "alert-success" : "alert-error");
+      b.textContent = pesan;
+      b.style.display = "block";
+    }
+    function pindahTab(tab) {
+      sembunyikanAlert();
+      const isLogin = tab === "login";
+      document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
+      document.getElementById("tabGantiPinBtn").classList.toggle("active", !isLogin);
+      document.getElementById("panelLogin").classList.toggle("active", isLogin);
+      document.getElementById("panelGantiPin").classList.toggle("active", !isLogin);
+      isiPilihanAtlet();
+      if (!isLogin) {
+        const v = document.getElementById("selectAtletLogin").value;
+        if (v) document.getElementById("selectAtletPin").value = v;
+      }
+    }
+    function deteksiInfoPerangkat() {
+      const ua = navigator.userAgent || "Perangkat";
+      let os = "Sistem Lain";
+      if (/android/i.test(ua)) os = "Android";
+      else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+      else if (/windows/i.test(ua)) os = "Windows PC";
+      else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
+      return `${/mobile|android|iphone|ipad|ipod/i.test(ua) ? "HP / Mobile" : "Laptop / Desktop"} • ${os}`;
+    }
+    async function catatRiwayatLoginLokalDanCloud(atletId) {
+      try {
+        const now = new Date();
+        const entry = {
+          waktuTampil: `${now.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })} • ${now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })} WIB`,
+          perangkat: deteksiInfoPerangkat(),
+          status: "Login Portal Anggota (Terverifikasi)"
+        };
+        const raw = localStorage.getItem(STORAGE_LOCAL_KEY);
+        const allData = raw ? JSON.parse(raw) : {};
+        if (!allData[atletId]) allData[atletId] = { mingguan: [0,0,0,0], ramadhan: [0,0,0,0], berat: null, riwayat: [], riwayatBerat: [], riwayatLogin: [], prestasi: [] };
+        if (!Array.isArray(allData[atletId].riwayatLogin)) allData[atletId].riwayatLogin = [];
+        allData[atletId].riwayatLogin.unshift(entry);
+        localStorage.setItem(STORAGE_LOCAL_KEY, JSON.stringify(allData));
+        await fetch(`${FIREBASE_DB_URL}/${FIREBASE_DATA_NODE}/${atletId}/riwayatLogin.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(allData[atletId].riwayatLogin) });
+      } catch (e) {}
+    }
+    async function prosesLoginAnggota(event) {
+      event.preventDefault();
+      sembunyikanAlert();
+      const atletId = parseInt(document.getElementById("selectAtletLogin").value, 10);
+      const pin = (document.getElementById("inputPinAkses").value || "").trim();
+      const ingat = document.getElementById("ingatPerangkat").checked;
+      const atlet = DAFTAR_ATLET.find(a => a.id === atletId);
+      if (!atlet || pin !== dapatkanPinAktifAtlet(atlet)) {
+        tampilkanAlert(`PIN akses tidak sesuai untuk ${atlet ? atlet.nama : "atlet yang dipilih"}.`, "error");
+        return;
+      }
+      const exp = Date.now() + SESSION_TTL_MS;
+      const token = buatHashSesi(`${atletId}|${exp}|${navigator.userAgent || ""}`);
+      try {
+        sessionStorage.setItem(STORAGE_SESSION_OWNER_KEY, String(atletId));
+        sessionStorage.setItem(STORAGE_SESSION_EXP_KEY, String(exp));
+        sessionStorage.setItem(STORAGE_SESSION_TOKEN_KEY, token);
+        sessionStorage.setItem(STORAGE_LOGIN_EVENT_KEY, "1");
+        sessionStorage.setItem(STORAGE_OBSERVER_ACK_KEY, "1");
+        if (ingat) { localStorage.setItem(STORAGE_REMEMBER_OWNER_KEY, String(atletId)); localStorage.setItem(STORAGE_REMEMBER_EXP_KEY, String(exp)); }
+        else { localStorage.removeItem(STORAGE_REMEMBER_OWNER_KEY); localStorage.removeItem(STORAGE_REMEMBER_EXP_KEY); }
+      } catch (e) {}
+      await catatRiwayatLoginLokalDanCloud(atletId);
+      window.location.href = "index.html";
+    }
+    async function prosesGantiPinSendiri(event) {
+      event.preventDefault();
+      sembunyikanAlert();
+      const atletId = parseInt(document.getElementById("selectAtletPin").value, 10);
+      const pinLama = (document.getElementById("pinLamaInput").value || "").trim();
+      const pinBaru = (document.getElementById("pinBaruInput").value || "").trim();
+      const konfirmasi = (document.getElementById("konfirmasiPinBaruInput").value || "").trim();
+      const atlet = DAFTAR_ATLET.find(a => a.id === atletId);
+      if (!atlet) return tampilkanAlert("Atlet tidak ditemukan.", "error");
+      const pinAktif = dapatkanPinAktifAtlet(atlet);
+      if (pinLama !== pinAktif) return tampilkanAlert("PIN saat ini tidak cocok.", "error");
+      if (!/^[0-9]{4,8}$/.test(pinBaru)) return tampilkanAlert("PIN baru harus 4–8 angka.", "error");
+      if (pinBaru !== konfirmasi) return tampilkanAlert("Konfirmasi PIN baru tidak sama.", "error");
+      if (pinBaru === pinAktif) return tampilkanAlert("PIN baru harus berbeda dari PIN saat ini.", "error");
+      const custom = ambilCustomPins();
+      custom[String(atletId)] = pinBaru;
+      simpanCustomPins(custom);
+      await simpanPinFirebase(atletId, pinBaru);
+      document.getElementById("gantiPinForm").reset();
+      isiPilihanAtlet();
+      document.getElementById("selectAtletPin").value = String(atletId);
+      document.getElementById("selectAtletLogin").value = String(atletId);
+      updateInfoAtletTerpilih();
+      tampilkanAlert(`PIN untuk ${atlet.nama} berhasil diperbarui.`, "success");
+    }
+    async function resetPinAtletTerpilih() {
+      sembunyikanAlert();
+      const atletId = parseInt(document.getElementById("selectAtletPin").value, 10);
+      const atlet = DAFTAR_ATLET.find(a => a.id === atletId);
+      if (!atlet) return;
+      const custom = ambilCustomPins();
+      delete custom[String(atletId)];
+      simpanCustomPins(custom);
+      await hapusPinFirebase(atletId);
+      updateInfoAtletTerpilih();
+      tampilkanAlert(`PIN kustom untuk ${atlet.nama} dikembalikan ke bawaan.`, "success");
+    }
+    function lanjutModePengamat() {
+      try {
+        sessionStorage.removeItem(STORAGE_SESSION_OWNER_KEY);
+        sessionStorage.removeItem(STORAGE_SESSION_TOKEN_KEY);
+        sessionStorage.removeItem(STORAGE_SESSION_EXP_KEY);
+        localStorage.removeItem(STORAGE_REMEMBER_OWNER_KEY);
+        localStorage.removeItem(STORAGE_REMEMBER_EXP_KEY);
+        sessionStorage.setItem(STORAGE_OBSERVER_ACK_KEY, "1");
+      } catch (e) {}
+      window.location.href = "index.html";
+    }
+    function cekBannerSesiAktif() {
+      try {
+        const now = Date.now();
+        let ownerId = sessionStorage.getItem(STORAGE_SESSION_OWNER_KEY);
+        let exp = parseInt(sessionStorage.getItem(STORAGE_SESSION_EXP_KEY) || "0", 10);
+        if (!ownerId || (exp && now > exp)) {
+          const remId = localStorage.getItem(STORAGE_REMEMBER_OWNER_KEY);
+          const remExp = parseInt(localStorage.getItem(STORAGE_REMEMBER_EXP_KEY) || "0", 10);
+          if (remId && (!remExp || now <= remExp)) { ownerId = remId; exp = remExp || (now + SESSION_TTL_MS); } else ownerId = null;
+        }
+        const banner = document.getElementById("activeSessionBanner");
+        const txt = document.getElementById("activeSessionText");
+        if (ownerId && banner && txt) {
+          const atlet = DAFTAR_ATLET.find(a => a.id === parseInt(ownerId, 10));
+          if (atlet) {
+            const sisaMenit = Math.max(1, Math.round((exp - now) / 60000));
+            txt.innerHTML = `✅ Masuk sebagai <strong>${atlet.nama}</strong> (${atlet.tim} • Kelas ${atlet.kelas} ${atlet.kategori}) • Sisa sesi: <strong>${Math.floor(sisaMenit/60)}j ${sisaMenit%60}m</strong>.`;
+            banner.style.display = "block";
+            document.getElementById("selectAtletLogin").value = String(atlet.id);
+            updateInfoAtletTerpilih();
+          }
+        }
+      } catch (e) {}
+    }
+    function initPortalLogin() { isiPilihanAtlet(); cekBannerSesiAktif(); sinkronkanPinDariCloud(); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initPortalLogin); else initPortalLogin();
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+  </script>
+</body>
+</html>
