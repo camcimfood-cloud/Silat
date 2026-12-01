@@ -1,0 +1,25 @@
+{
+  "name": "Satu Tigaraksa \u2014 Monitoring & Simulasi Pencak Silat",
+  "short_name": "Satu Tigaraksa",
+  "description": "Aplikasi monitoring lari mingguan & Ramadhan, berat badan kelas IPSI, program joging adaptif per atlet, dan simulasi wasit juri Pencak Silat.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060a17",
+  "theme_color": "#0f1c3f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
